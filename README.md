@@ -9,7 +9,7 @@ Existing `.ores`, `ORES_*` variables, Java package names and wire telemetry sche
 remain compatibility interfaces. See [the migration checkpoint](docs/REST_RUNTIME_CHECKPOINT_2026-11-10.md)
 for exact pins, executed evidence and compiler blockers.
 
-A real HTTP/1.1 server on **127.0.0.1:3000**, built with Oreslang Spin and the native
+A real HTTP/1.1 server on **127.0.0.1:3000**, built with AttoLang Spin and the native
 HTTP runtime. Every matched request gets a fresh actor. Read handlers use shared
 actors; mutation handlers use isolated actors that exclusively claim the moved
 HTTP exchange.
@@ -37,7 +37,7 @@ AttoLang is the canonical project name; new source, examples and documentation u
 ## Run
 
 Prerequisites: **Bash 5** (for source-policy checks), **JDK 25**, Maven, Git, Cargo, Python 3.9+, curl, and GitHub access to the
-Oreslang dependencies. Set `JAVA_HOME` to your JDK 25 installation. The startup
+AttoLang dependencies. Set `JAVA_HOME` to your JDK 25 installation. The startup
 script uses its Java binary, or `ORES_JAVA` if explicitly set.
 
 ```bash
@@ -186,7 +186,7 @@ that directory on normal termination/SIGTERM; SIGKILL may leave temporary files.
 The packaged directory can be moved independently of the build tree.
 
 AOT-only means the Java-written runtime/interpreter and reachable libraries are
-native machine code, with **no guest JIT**. Oreslang handlers remain interpreted;
+native machine code, with **no guest JIT**. AttoLang handlers remain interpreted;
 application-specific ahead-of-time machine-code lowering is a separate compiler
 feature. `--mode=hybrid`/`--mode=jit` cannot enable JIT inside an AOT-only image.
 Hybrid images accept `--mode=aot` to disable their guest JIT for a run. No external
@@ -207,7 +207,7 @@ not alter the demo's single-admission file-store constraints.
 ## Native request telemetry
 
 `dependencies/otel` pins [oreslang-otel](https://github.com/ores-truffle-oreslang/oreslang-otel),
-whose only runtime dependency is the Oreslang standard library. Startup reads no
+whose only runtime dependency is the AttoLang standard library. Startup reads no
 telemetry credentials and needs no collector. Stdout contains JSON Lines with
 `schema: "oreslang-otel.v1"`, plus the existing human-readable startup messages.
 Filter JSON records when consuming the log stream.
@@ -276,7 +276,7 @@ The single-admission file store and synchronous console export affect throughput
 ### Truffle's deprecated Unsafe warning
 
 The JDK 25 warning naming `NodeClassImpl$NodeFieldData` originates in the pinned
-Truffle dependency, not an Ores request handler. Truffle's maintainers explain in
+Truffle dependency, not an AttoLang request handler. Truffle's maintainers explain in
 [oracle/graal#12782](https://github.com/oracle/graal/issues/12782) that its VM
 integration still requires unsafe access and that replacing the deprecated access
 path is upstream work. This application does not add direct `sun.misc.Unsafe`
