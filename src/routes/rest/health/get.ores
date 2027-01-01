@@ -1,6 +1,6 @@
 import module telemetry from "../../../lib/telemetry";
 define actor Handler as
-  receive(ActorMail<String> mail): void {
+  suspends receive(ActorMail<String> mail): void {
     val request = http.claim(mail.value);
     val span = telemetry.actor_started(rt borrow request, "shared");
     let int telemetry_status = 0;

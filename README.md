@@ -286,8 +286,8 @@ adding `--enable-native-access` does not remove that deprecated call.
 
 ## Async filesystem operations
 
-The store awaits `fs.exists_async`, `read_text_async`, `write_text_async`,
-`append_text_async`, and `remove_async`. Both shared GET actors and isolated
+The store awaits `fs.exists`, `read_text_bounded_async`, `write_text_atomic_async`,
+`file_size_async` and `remove`. Both shared GET actors and isolated
 mutation actors release their execution carriers while filesystem work runs.
 The portable runtime uses bounded host-I/O offload, not a promise of kernel
 asynchronous disk I/O. HTTP body reads and response writes already use futures.

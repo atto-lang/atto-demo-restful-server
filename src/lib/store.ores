@@ -3,7 +3,7 @@ import module config from "../generated/config";
 define module store as
   pub fnc max_resource_bytes(): int { return 1048576; }
 
-  pub fnc exists(): Future<bool> { return fs.exists_async(config.data_path()); }
+  pub fnc exists(): Future<bool> { return fs.exists(config.data_path()); }
   // Read no more than the authoritative persisted-resource byte quota,
   // even when a concurrent out-of-band writer extends the backing file.
   pub fnc read_bounded(): Future<String> {
@@ -27,8 +27,8 @@ define module store as
   }
 
   pub fnc clear_stage(): Future<void> {
-    return fs.remove_async(config.quota_staging_path());
+    return fs.remove(config.quota_staging_path());
   }
 
-  pub fnc remove(): Future<void> { return fs.remove_async(config.data_path()); }
+  pub fnc remove(): Future<void> { return fs.remove(config.data_path()); }
 end
