@@ -89,8 +89,8 @@ jobs:
           for method in post put patch; do
             handler="src/routes/rest/foo/bar/baz/$method.ores"
             grep -Fq 'let bool stage_owned = false;' "$handler"
-            grep -Fq 'stage_owned = true;' "$handler"
-            grep -Fq 'stage_owned = false;' "$handler"
+            grep -Fq 'set stage_owned <- true;' "$handler"
+            grep -Fq 'set stage_owned <- false;' "$handler"
             grep -Fq 'if stage_owned; then' "$handler"
             grep -Fq 'quota staging cleanup failed' "$handler"
           done
