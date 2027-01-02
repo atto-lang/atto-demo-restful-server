@@ -77,7 +77,21 @@ jobs:
           grep -Fq 'fs.read_text_bounded_async' src/lib/store.ores
           grep -Fq 'store.read_bounded()' src/routes/rest/foo/bar/baz/get.ores
           grep -Fq 'store.read_bounded()' src/routes/rest/foo/bar/baz/patch.ores
-          grep -Fq 'val int persisted_bytes = await store.size();' src/routes/rest/foo/bar/baz/get.ores
+          # Bind the asynchronous size read to its result and enforce the quota
+          # before the GET handler requests the resource contents.
+          awk '
+            /val Future<int> pending_size_1 = store[.]size[(][)];/ { size = NR }
+            /val int persisted_bytes = await pending_size_1;/ { awaited = NR }
+            /val int quota_limit_1 = store[.]max_resource_bytes[(][)];/ { limit = NR }
+            /if persisted_bytes > quota_limit_1; then/ { guard = NR }
+            /store[.]read_bounded[(][)]/ && !read_line { read_line = NR }
+            END {
+              if (!(size && size < awaited && awaited < limit && limit < guard && guard < read_line)) {
+                print "GET must await the persisted size and enforce the quota before reading" > "/dev/stderr"
+                exit 1
+              }
+            }
+          ' src/routes/rest/foo/bar/baz/get.ores
           grep -Fq 'stored resource exceeds persisted byte quota' src/routes/rest/foo/bar/baz/get.ores
           grep -Fq 'resource exceeds persisted byte quota' src/routes/rest/foo/bar/baz/patch.ores
           grep -Fq '.baz.quota-stage.txt' scripts/generate-routes.py
